@@ -1,0 +1,35 @@
+name: CI VB.NET 9
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    name: Restaurar, auditar, compilar y probar
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar el código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restaurar paquetes NuGet
+        run: dotnet restore .\Lab_OIDC_PKCE_Web.Tests\Lab_OIDC_PKCE_Web.Tests.vbproj
+
+      - name: Auditar vulnerabilidades NuGet
+        run: dotnet list .\Lab_OIDC_PKCE_Web.Tests\Lab_OIDC_PKCE_Web.Tests.vbproj package --vulnerable --include-transitive
+
+      - name: Compilar en Release
+        run: dotnet build .\Lab_OIDC_PKCE_Web.Tests\Lab_OIDC_PKCE_Web.Tests.vbproj --configuration Release --no-restore
+
+      - name: Ejecutar pruebas unitarias
+        run: dotnet test .\Lab_OIDC_PKCE_Web.Tests\Lab_OIDC_PKCE_Web.Tests.vbproj --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
